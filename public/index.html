@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Articulate Training</title>
+  <meta name="description" content="Practice speaking English clearly: shadowing, bottom-line-first answers, rubber duck explaining and power words.">
+  <meta name="theme-color" content="#f6f1e9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17151a" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Articulate">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/home" aria-label="Home">
+      <img src="icons/icon.svg" alt="" width="28" height="28">
+      <span>Articulate</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="sync-pill" id="sync-pill" type="button" title="Sync status"></button>
+      <a class="icon-btn" href="#/progress" aria-label="Progress" title="Progress">📈</a>
+      <a class="icon-btn" href="#/settings" aria-label="Settings" title="Settings">⚙️</a>
+    </div>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <nav class="tabbar" aria-label="Practice modes">
+    <a href="#/home" data-tab="home"><span aria-hidden="true">🏠</span>Home</a>
+    <a href="#/shadow" data-tab="shadow"><span aria-hidden="true">🎧</span>Shadow</a>
+    <a href="#/bluf" data-tab="bluf"><span aria-hidden="true">🎯</span>Point first</a>
+    <a href="#/duck" data-tab="duck"><span aria-hidden="true">🦆</span>Duck</a>
+    <a href="#/vault" data-tab="vault"><span aria-hidden="true">💎</span>Vault</a>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
