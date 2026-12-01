@@ -9,10 +9,11 @@ import { tempStorePath, makeSession, makePowerWord } from './helpers.js';
 
 const storePath = tempStorePath();
 const TOKEN = 'test-token';
+const ALLOWED_ORIGIN = 'https://example.github.io';
 
 async function startHttpServer() {
   const child = spawn(process.execPath, ['server/server.js'], {
-    env: { ...process.env, PORT: '0', ARTICULATE_DATA: storePath, ARTICULATE_TOKEN: TOKEN },
+    env: { ...process.env, PORT: '0', ARTICULATE_DATA: storePath, ARTICULATE_TOKEN: TOKEN, ARTICULATE_CORS_ORIGINS: ALLOWED_ORIGIN },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   const [firstLine] = await once(child.stdout, 'data');
@@ -103,4 +104,24 @@ test('MCP exposes the rules resource and the review prompt', async () => {
   assert.match(resource.contents[0].text, /Start with your bottom line/);
   const prompt = await mcp.getPrompt({ name: 'review_my_practice', arguments: { days: '7' } });
   assert.match(prompt.messages[0].content.text, /last 7 days/);
+});
+
+test('CORS: allowed origin gets headers and preflight passes; others get none', async () => {
+  const preflight = await fetch(`${http.baseUrl}/api/state`, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: ALLOWED_ORIGIN,
+      'Access-Control-Request-Method': 'PUT',
+      'Access-Control-Request-Private-Network': 'true',
+    },
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), ALLOWED_ORIGIN);
+  assert.match(preflight.headers.get('access-control-allow-headers'), /Authorization/);
+  assert.equal(preflight.headers.get('access-control-allow-private-network'), 'true');
+
+  const allowed = await fetch(`${http.baseUrl}/api/state`, { headers: { Origin: ALLOWED_ORIGIN, Authorization: `Bearer ${TOKEN}` } });
+  assert.equal(allowed.headers.get('access-control-allow-origin'), ALLOWED_ORIGIN);
+  const other = await fetch(`${http.baseUrl}/api/state`, { headers: { Origin: 'https://evil.example', Authorization: `Bearer ${TOKEN}` } });
+  assert.equal(other.headers.get('access-control-allow-origin'), null);
 });

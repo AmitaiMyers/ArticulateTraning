@@ -103,6 +103,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sync-pill[data-status="synced"]::before { background: var(--good); }
 .sync-pill[data-status="syncing"]::before { background: var(--warn); }
 .sync-pill[data-status="offline"]::before { background: var(--ink-soft); }
+.sync-pill[data-status="local"]::before { background: var(--power); }
 .sync-pill[data-status="error"]::before { background: var(--bad); }
 
 main {

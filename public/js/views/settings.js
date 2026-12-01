@@ -1,6 +1,8 @@
 // Settings: voice & accent, recording, sync server, Claude connection, data export.
 
 import { getState, getSyncStatus, subscribe, sync, discardFirstPending } from '../sync.js';
+import { SAME_ORIGIN_API } from '../config.js';
+import { normalizeSyncUrl } from '../shared/sync-url.js';
 import { getSettings, updateSettings, ACCENTS } from '../settings.js';
 import {
   loadVoices, englishVoices, speak, synthesisSupported, recognitionSupported, recordingSupported,
@@ -52,6 +54,13 @@ export function render(root) {
           <button class="btn" type="button" data-action="sync">🔄 Sync now</button>
           <button class="btn ghost hidden" type="button" data-action="discard">Discard the failed change</button>
         </div>
+        <label class="field">Sync server URL ${SAME_ORIGIN_API ? '(leave empty: this server)' : '(your computer running <code>npm start</code>)'}
+          <input type="url" name="syncUrl" value="${esc(settings.syncUrl)}" autocomplete="off"
+            placeholder="${SAME_ORIGIN_API ? 'empty = same server' : 'http://localhost:5173 or https://…'}">
+        </label>
+        ${SAME_ORIGIN_API ? '' : `<p class="muted small">This copy of the app is hosted online. Your practice is saved on this device.
+          To let Claude see it, run the sync server on your computer and enter its address:
+          <code>http://localhost:5173</code> on the same computer (Chrome/Edge), or an https tunnel URL from your phone.</p>`}
         <label class="field">Sync token (only if the server sets ARTICULATE_TOKEN)
           <input type="password" name="token" value="${esc(settings.syncToken)}" autocomplete="off">
         </label>
@@ -115,6 +124,16 @@ export function render(root) {
   });
   ['recordAudio', 'duckQuestions', 'duckSound'].forEach((name) => {
     $(root, `input[name="${name}"]`).addEventListener('change', (event) => updateSettings({ [name]: event.target.checked }));
+  });
+  $(root, 'input[name="syncUrl"]').addEventListener('change', (event) => {
+    const result = normalizeSyncUrl(event.target.value);
+    if ('error' in result) {
+      toast(result.error, { error: true });
+      return;
+    }
+    event.target.value = result.url;
+    updateSettings({ syncUrl: result.url });
+    sync();
   });
   $(root, 'input[name="token"]').addEventListener('change', (event) => {
     updateSettings({ syncToken: event.target.value.trim() });

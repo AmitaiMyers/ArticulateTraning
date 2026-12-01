@@ -20,6 +20,7 @@ const DEFAULTS = {
   recordAudio: true,  // keep a recording for playback (in memory only)
   duckSound: true,
   duckQuestions: true,
+  syncUrl: '',        // '' = same origin (or local-only on static hosting)
   syncToken: '',
 };
 

@@ -5,6 +5,8 @@
 //   HOST              (default 127.0.0.1 — set 0.0.0.0 to reach it from other devices)
 //   ARTICULATE_DATA   store file path (default ./data/store.json)
 //   ARTICULATE_TOKEN  optional; when set, every /api request needs "Authorization: Bearer <token>"
+//   ARTICULATE_CORS_ORIGINS  comma-separated web origins allowed to call the API from another site
+//                     (default: the GitHub Pages copy of the app). Set to "" to disable.
 
 import http from 'node:http';
 import fs from 'node:fs';
@@ -29,6 +31,33 @@ const MIME_TYPES = {
 
 const store = openStore(process.env.ARTICULATE_DATA ?? DEFAULT_STORE_PATH);
 const token = process.env.ARTICULATE_TOKEN ?? '';
+const DEFAULT_CORS_ORIGINS = 'https://amitaimyers.github.io';
+const corsOrigins = new Set(
+  (process.env.ARTICULATE_CORS_ORIGINS ?? DEFAULT_CORS_ORIGINS).split(',').map((origin) => origin.trim()).filter((origin) => origin !== ''),
+);
+
+// Lets the hosted app (e.g. GitHub Pages) talk to this server. Only listed origins get CORS headers.
+function applyCors(req, res) {
+  const { origin } = req.headers;
+  if (origin === undefined || !corsOrigins.has(origin)) return false;
+  res.setHeader('Access-Control-Allow-Origin', origin);
+  res.setHeader('Vary', 'Origin');
+  return true;
+}
+
+function answerPreflight(req, res) {
+  if (applyCors(req, res)) {
+    res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, DELETE');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Access-Control-Max-Age', '600');
+    // Chrome's Private Network Access: an https page calling http://localhost asks for this.
+    if (req.headers['access-control-request-private-network'] === 'true') {
+      res.setHeader('Access-Control-Allow-Private-Network', 'true');
+    }
+  }
+  res.writeHead(204);
+  res.end();
+}
 
 function sendJson(res, status, body) {
   res.writeHead(status, { 'Content-Type': MIME_TYPES['.json'], 'Cache-Control': 'no-store' });
@@ -76,6 +105,8 @@ const ROUTES = {
 };
 
 async function handleApi(req, res, pathname) {
+  if (req.method === 'OPTIONS') return answerPreflight(req, res);
+  applyCors(req, res);
   if (token !== '' && req.headers.authorization !== `Bearer ${token}`) {
     return sendJson(res, 401, { error: 'Missing or wrong sync token (set it in the app under Settings)' });
   }
@@ -126,4 +157,5 @@ server.listen(port, host, () => {
   const shownHost = host === '0.0.0.0' ? 'localhost' : host;
   console.log(`Articulate Training running at http://${shownHost}:${server.address().port}`);
   console.log(`Store: ${store.filePath}${token === '' ? '' : ' (sync token required)'}`);
+  console.log(`Allowed web origins: ${corsOrigins.size === 0 ? 'none' : [...corsOrigins].join(', ')}`);
 });

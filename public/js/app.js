@@ -54,7 +54,9 @@ function navigate() {
 
 function renderSyncPill() {
   const status = getSyncStatus();
-  const labels = { idle: 'Local', syncing: 'Syncing', synced: 'Synced', offline: 'Offline', error: 'Sync error' };
+  const labels = {
+    idle: 'Not synced', local: 'Local only', syncing: 'Syncing', synced: 'Synced', offline: 'Offline', error: 'Sync error',
+  };
   syncPill.dataset.status = status.kind;
   syncPill.textContent = status.pending > 0 ? `${labels[status.kind]} · ${status.pending}` : labels[status.kind];
   syncPill.title = `${status.message}${status.pending > 0 ? ` (${status.pending} change(s) waiting)` : ''}. Tap to sync.`;
