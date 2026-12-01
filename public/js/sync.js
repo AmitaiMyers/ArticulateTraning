@@ -5,6 +5,7 @@
 
 import * as mutations from './shared/mutations.js';
 import { getSettings } from './settings.js';
+import { SAME_ORIGIN_API } from './config.js';
 
 const STATE_KEY = 'articulate.state';
 const OUTBOX_KEY = 'articulate.outbox';
@@ -48,14 +49,22 @@ export function subscribe(listener) {
   return () => listeners.delete(listener);
 }
 
+// Where the sync API lives: the URL from Settings, else the same origin when the app is
+// served by server/server.js, else null (static hosting with no server configured: local-only).
+export function syncBaseUrl() {
+  const { syncUrl } = getSettings();
+  if (syncUrl !== '') return syncUrl;
+  return SAME_ORIGIN_API ? '' : null;
+}
+
 // Returns the Response, or null when the server can't be reached (offline, server not running).
 // A missing server is an expected state for an offline-first app; HTTP errors are not swallowed.
-async function request(method, path, body) {
+async function request(base, method, path, body) {
   const headers = { 'Content-Type': 'application/json' };
   const { syncToken } = getSettings();
   if (syncToken !== '') headers.Authorization = `Bearer ${syncToken}`;
   const init = { method, headers, body: body === undefined ? undefined : JSON.stringify(body) };
-  return fetch(path, init).catch((error) => {
+  return fetch(`${base}${path}`, init).catch((error) => {
     if (error instanceof TypeError) return null;
     throw error;
   });
@@ -67,15 +76,19 @@ async function errorMessage(response) {
 }
 
 async function syncOnce() {
+  const base = syncBaseUrl();
+  if (base === null) {
+    return setStatus('local', 'Local only — add a sync server URL in Settings to connect Claude');
+  }
   while (outbox.length > 0) {
     const [op] = outbox;
-    const response = await request(op.method, op.path, op.body);
+    const response = await request(base, op.method, op.path, op.body);
     if (response === null) return setStatus('offline', 'Sync server unreachable — changes are saved on this device');
     if (!response.ok) return setStatus('error', await errorMessage(response));
     outbox.shift();
     persist();
   }
-  const response = await request('GET', '/api/state');
+  const response = await request(base, 'GET', '/api/state');
   if (response === null) return setStatus('offline', 'Sync server unreachable — showing saved data');
   if (!response.ok) return setStatus('error', await errorMessage(response));
   const serverState = await response.json();

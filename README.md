@@ -54,6 +54,7 @@ Open it in **Chrome, Edge or Safari**, which have built-in speech recognition. I
 | `HOST` | `127.0.0.1` | Set `0.0.0.0` to reach it from other devices |
 | `ARTICULATE_DATA` | `data/store.json` | Store file (use the same value for the MCP server) |
 | `ARTICULATE_TOKEN` | *(none)* | If set, the API requires `Authorization: Bearer <token>`. Enter it in the app under Settings. |
+| `ARTICULATE_CORS_ORIGINS` | `https://amitaimyers.github.io` | Comma-separated websites allowed to call the API, such as the GitHub Pages copy of the app. Set `""` to disable. |
 
 ### Using it on your phone
 
@@ -65,6 +66,20 @@ ARTICULATE_TOKEN=pick-a-secret npm start
 tailscale serve 5173                              # private to your tailnet
 cloudflared tunnel --url http://localhost:5173    # public URL — keep the token set!
 ```
+
+## Hosted app (GitHub Pages)
+
+Every push to `main` runs the tests and publishes `public/` to **https://amitaimyers.github.io/ArticulateTraning/** through `.github/workflows/deploy-pages.yml`.
+
+**One-time setup:** go to repo **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**. Then re-run the workflow from the Actions tab, or push to `main`.
+
+On its own, the hosted copy is **local-only**: practice is saved in that browser. To connect it to Claude:
+
+1. Run `npm start` on your computer. It already allows requests from the Pages site.
+2. In the app, open **Settings → Sync server URL** and enter:
+   - `http://localhost:5173` when using the app on the same computer (Chrome or Edge), or
+   - an `https://` tunnel URL (Tailscale or Cloudflare, see below) from your phone. Also set `ARTICULATE_TOKEN`.
+3. Changes made while offline or before the URL was set stay queued and sync once the server is reachable.
 
 ## Connect Claude (MCP)
 
