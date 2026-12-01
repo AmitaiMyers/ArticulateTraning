@@ -8,6 +8,7 @@ import {
   loadVoices, englishVoices, speak, synthesisSupported, recognitionSupported, recordingSupported,
 } from '../speech.js';
 import { esc, $, toast } from '../ui.js';
+import { isIOS, micIsExclusive } from '../platform.js';
 
 const VOICE_TEST = 'Hi! My main point is simple: practice a little every day.';
 
@@ -42,7 +43,16 @@ export function render(root) {
 
       <section class="card">
         <h2>Practice</h2>
-        ${toggle('recordAudio', 'Record my voice for playback (kept on this device only, never uploaded)', settings.recordAudio)}
+        <label class="field">How to capture your words
+          <select name="inputMethod">
+            <option value="auto" ${settings.inputMethod === 'auto' ? 'selected' : ''}>Speech recognition (switches to dictation if blocked)</option>
+            <option value="dictation" ${settings.inputMethod === 'dictation' ? 'selected' : ''}>Keyboard dictation (🎙 on the keyboard, or type)</option>
+          </select>
+        </label>
+        ${isIOS ? '<p class="muted small">iPhone: Safari speech recognition is often blocked in Home Screen apps. Keyboard dictation always works. Turn it on in iOS Settings → General → Keyboard → Enable Dictation.</p>' : ''}
+        ${micIsExclusive
+          ? '<p class="muted small">🎙 Voice recording for playback isn\'t available on iPhone: iOS lets only one thing use the microphone at a time.</p>'
+          : toggle('recordAudio', 'Record my voice for playback (kept on this device only, never uploaded)', settings.recordAudio)}
         ${toggle('duckQuestions', 'Duck asks questions while I talk', settings.duckQuestions)}
         ${toggle('duckSound', 'Duck quacks', settings.duckSound)}
       </section>
@@ -122,7 +132,8 @@ export function render(root) {
     const { lang, voiceURI, rate } = getSettings();
     speak(VOICE_TEST, { lang, voiceURI, rate });
   });
-  ['recordAudio', 'duckQuestions', 'duckSound'].forEach((name) => {
+  $(root, 'select[name="inputMethod"]').addEventListener('change', (event) => updateSettings({ inputMethod: event.target.value }));
+  [...(micIsExclusive ? [] : ['recordAudio']), 'duckQuestions', 'duckSound'].forEach((name) => {
     $(root, `input[name="${name}"]`).addEventListener('change', (event) => updateSettings({ [name]: event.target.checked }));
   });
   $(root, 'input[name="syncUrl"]').addEventListener('change', (event) => {

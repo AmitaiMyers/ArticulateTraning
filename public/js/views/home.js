@@ -4,6 +4,7 @@ import { getState, deleteCoachNote } from '../sync.js';
 import { RULES, PRACTICE_IDEAS, MODES } from '../shared/content.js';
 import { summarize, todaysTargets, sortedSessions } from '../shared/stats.js';
 import { esc, formatDate, truncate } from '../ui.js';
+import { isIOS, isStandalone } from '../platform.js';
 
 export const live = true;
 
@@ -83,6 +84,12 @@ export function render(root) {
         <div class="streak"><div class="value">🔥 ${summary.streakDays}</div><div class="muted small">day streak</div></div>
       </section>
 
+      ${isIOS && !isStandalone ? `
+      <section class="card tinted">
+        <h2>📲 Install on your iPhone</h2>
+        <p class="small">In Safari, tap <strong>Share</strong> <span aria-hidden="true">⬆️</span>, then <strong>Add to Home Screen</strong>.
+        Your practice stays on this phone; it is separate from what you saved in the Safari tab.</p>
+      </section>` : ''}
       ${coachNotesHtml(notes)}
       ${drillsHtml(openDrills)}
 

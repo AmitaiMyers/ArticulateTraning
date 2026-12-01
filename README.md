@@ -81,6 +81,17 @@ On its own, the hosted copy is **local-only**: practice is saved in that browser
    - an `https://` tunnel URL (Tailscale or Cloudflare, see below) from your phone. Also set `ARTICULATE_TOKEN`.
 3. Changes made while offline or before the URL was set stay queued and sync once the server is reachable.
 
+## iPhone
+
+1. Open **https://amitaimyers.github.io/ArticulateTraning/** in **Safari**, tap **Share → Add to Home Screen**, and open it from the new icon.
+2. Allow the microphone when asked. iOS may ask again each time you open the app.
+3. Turn on keyboard dictation: **iOS Settings → General → Keyboard → Enable Dictation**.
+
+How speech works on iPhone:
+- **Speech recognition:** the app tries Safari's speech recognition first. iOS often blocks it inside Home Screen apps. When that happens, the app switches to **keyboard dictation** on its own and remembers it. Tap the box, tap 🎙 on the keyboard, speak, then tap **✓ Done**. If recognition starts but doesn't hear you, tap **"Not hearing you? Use keyboard dictation"**. You can choose either mode in **Settings → How to capture your words**.
+- **Turned off on iPhone:** iOS lets only one thing use the microphone (or play sound) while it listens. So voice playback recording, shadow-along, the duck's voice meter, and quacks while listening are all off on iPhone. Shadowing becomes listen first, then repeat.
+- **Separate storage:** the Home Screen app keeps its own data, separate from the Safari tab. To sync with Claude, set a sync server URL using an `https://` tunnel. `localhost` doesn't work from a phone.
+
 ## Connect Claude (MCP)
 
 `server/mcp.js` is a stdio MCP server that reads and writes the same store.
