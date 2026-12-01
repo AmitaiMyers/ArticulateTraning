@@ -17,7 +17,8 @@ const DEFAULTS = {
   shadowLevel: 1,
   shadowAlong: false, // speak at the same time as the voice instead of after it
   hideText: false,    // blind shadowing
-  recordAudio: true,  // keep a recording for playback (in memory only)
+  inputMethod: 'auto', // 'auto' = speech recognition (falls back to dictation) | 'dictation' = keyboard dictation
+  recordAudio: true,  // keep a recording for playback (in memory only; not on iPhone)
   duckSound: true,
   duckQuestions: true,
   syncUrl: '',        // '' = same origin (or local-only on static hosting)

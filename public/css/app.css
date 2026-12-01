@@ -70,6 +70,11 @@ h2 { font-size: 1.15rem; }
 h3 { font-size: 1rem; }
 p { margin: 0 0 .75rem; }
 button, input, select, textarea { font: inherit; color: inherit; }
+/* iOS zooms into any field with text under 16px; keep fields at 16px. */
+input, select, textarea { font-size: 16px !important; }
+button, .btn, .chip, .tabbar a, .mic-btn { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+html { -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior-y: none; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .muted { color: var(--ink-soft); }
 .small { font-size: .875rem; }
@@ -195,9 +200,10 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 
 .empty { text-align: center; color: var(--ink-soft); padding: 1.5rem 1rem; }
 
+/* Top of the screen: at the bottom it would hide behind the iPhone keyboard. */
 .toast {
-  position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px);
-  background: var(--ink); color: var(--bg); padding: .6rem 1rem; border-radius: 999px;
+  position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 64px); transform: translate(-50%, -20px);
+  background: var(--ink); color: var(--bg); padding: .6rem 1rem; border-radius: var(--radius-sm); text-align: center;
   font-weight: 600; font-size: .9rem; opacity: 0; pointer-events: none; transition: all .25s; max-width: calc(100% - 32px);
   z-index: 20;
 }
@@ -252,6 +258,12 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 }
 .live-transcript .interim { color: var(--ink-soft); }
 mark { border-radius: 4px; padding: 0 2px; }
+.dictation { width: 100%; }
+.dictation textarea {
+  width: 100%; padding: .75rem; border-radius: var(--radius-sm);
+  border: 2px solid var(--accent); background: var(--surface); line-height: 1.5;
+}
+.switch-dictation { color: var(--ink-soft); }
 mark.hl-filler { background: var(--warn-soft); color: var(--warn); }
 mark.hl-power { background: var(--power-soft); color: var(--power); font-weight: 700; }
 mark.hl-big { background: var(--bad-soft); color: var(--bad); }

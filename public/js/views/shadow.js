@@ -6,6 +6,7 @@ import { SHADOW_SENTENCES } from '../shared/content.js';
 import { analyzeSession } from '../shared/analysis.js';
 import { speak, stopSpeaking, synthesisSupported } from '../speech.js';
 import { mountCapture } from '../capture.js';
+import { micIsExclusive } from '../platform.js';
 import { esc, $, pickRandom, metricTiles, fillerAdvice } from '../ui.js';
 import { openDrills, drillFromRoute, buildSession, drillPicker, drillNote } from './common.js';
 
@@ -74,8 +75,9 @@ export function render(root, route) {
         <label class="field small">Voice speed: <span class="rate-value">${settings.rate.toFixed(2)}×</span>
           <input type="range" min="0.5" max="1.3" step="0.05" value="${settings.rate}" name="rate">
         </label>
+        ${micIsExclusive ? '<p class="muted small">On iPhone, listen first, then tap 🎙️ and repeat. (iOS can\'t play the voice while it listens to you.)</p>' : `
         <label class="switch small"><span>Shadow along — speak <em>with</em> the voice (use headphones)</span>
-          <input type="checkbox" name="along" ${settings.shadowAlong ? 'checked' : ''}></label>
+          <input type="checkbox" name="along" ${settings.shadowAlong ? 'checked' : ''}></label>`}
       </section>
 
       <section class="card capture-slot"></section>
@@ -117,7 +119,7 @@ export function render(root, route) {
     onLevel: null,
     onStart: () => {
       resultEl.innerHTML = '';
-      if (getSettings().shadowAlong) playModel(getSettings().rate);
+      if (!micIsExclusive && getSettings().shadowAlong) playModel(getSettings().rate);
     },
     onFinish: (attempt) => {
       stopSpeaking();
@@ -166,7 +168,9 @@ export function render(root, route) {
     $(root, '.rate-value').textContent = `${rate.toFixed(2)}×`;
     modelSec = null;
   });
-  $(root, 'input[name="along"]').addEventListener('change', (event) => updateSettings({ shadowAlong: event.target.checked }));
+  if (!micIsExclusive) {
+    $(root, 'input[name="along"]').addEventListener('change', (event) => updateSettings({ shadowAlong: event.target.checked }));
+  }
 
   showSentence();
   return () => {

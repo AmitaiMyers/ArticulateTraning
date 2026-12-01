@@ -2,7 +2,7 @@
 // App files: network first (always fresh when the server is up), cache as the offline fallback.
 // /api requests are never cached; the app's outbox handles offline writes.
 
-const CACHE = 'articulate-v1';
+const CACHE = 'articulate-v2';
 const APP_SHELL = [
   './',
   'index.html',
@@ -14,6 +14,7 @@ const APP_SHELL = [
   'icons/apple-touch-icon.png',
   'js/app.js',
   'js/config.js',
+  'js/platform.js',
   'js/settings.js',
   'js/sync.js',
   'js/speech.js',

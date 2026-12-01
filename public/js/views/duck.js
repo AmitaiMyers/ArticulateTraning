@@ -6,6 +6,7 @@ import { DUCK_TOPICS, DUCK_QUESTIONS } from '../shared/content.js';
 import { analyzeSession, findPowerWords } from '../shared/analysis.js';
 import { mountCapture } from '../capture.js';
 import { quack } from '../speech.js';
+import { micIsExclusive } from '../platform.js';
 import {
   esc, $, pickRandom, metricTiles, bigWordsAdvice, fillerAdvice, highlightTranscript,
 } from '../ui.js';
@@ -95,7 +96,8 @@ export function render(root, route) {
   function say(text) {
     bubbleEl.textContent = text;
     bubbleEl.classList.add('show');
-    if (getSettings().duckSound) quack();
+    const listening = capture !== null && capture.isRecording();
+    if (getSettings().duckSound && !(micIsExclusive && listening)) quack();
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(() => bubbleEl.classList.remove('show'), BUBBLE_MS);
   }
@@ -111,7 +113,8 @@ export function render(root, route) {
     resultEl.innerHTML = '';
   }
 
-  const capture = mountCapture($(root, '.capture-slot'), {
+  let capture = null;
+  capture = mountCapture($(root, '.capture-slot'), {
     powerWords: targets,
     targetSec: null,
     // The duck leans in and bobs with your voice.
